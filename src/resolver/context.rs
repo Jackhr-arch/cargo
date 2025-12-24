@@ -29,6 +29,15 @@ pub struct ResolverContext {
     /// a way to look up for a package in activations what packages required it
     /// and all of the exact deps that it fulfilled.
     pub parents: Graph<PackageId, im_rc::HashSet<Dependency, rustc_hash::FxBuildHasher>>,
+    /// a cache of `Dependency`s that contain at least one weak features
+    ///
+    /// when resolver try to resolve the very dependency, these will be used
+    /// to build a `DepsFrame` with right parent and features
+    pub weak_dep_with_feats: im_rc::HashMap<
+        Dependency,
+        Vec<(FeaturesSet, std::rc::Rc<Vec<Summary>>, Summary)>,
+        rustc_hash::FxBuildHasher,
+    >,
 }
 
 /// When backtracking it can be useful to know how far back to go.
@@ -53,6 +62,7 @@ impl ResolverContext {
             resolve_features: im_rc::HashMap::default(),
             links: im_rc::HashMap::default(),
             parents: Graph::new(),
+            weak_dep_with_feats: im_rc::HashMap::default(),
         }
     }
 
